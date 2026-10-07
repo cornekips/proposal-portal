@@ -1,0 +1,6 @@
+# Keep Linux line endings - these files run on the Plesk (Linux) server
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.gif binary
+*.zip binary
