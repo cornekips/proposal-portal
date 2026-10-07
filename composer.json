@@ -1,0 +1,20 @@
+{
+    "name": "chervisgroup/proposal-portal",
+    "description": "Website Proposal Portal — Chervis Group",
+    "type": "project",
+    "require": {
+        "php": ">=8.2",
+        "tecnickcom/tcpdf": "^6.6",
+        "phpmailer/phpmailer": "^6.9"
+    },
+    "config": {
+        "vendor-dir": "vendor",
+        "optimize-autoloader": true,
+        "sort-packages": true
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    }
+}

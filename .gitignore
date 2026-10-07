@@ -1,0 +1,21 @@
+# Real config lives only on the server (copy includes/config.example.php)
+includes/config.php
+.env
+
+# Runtime data: generated PDFs, uploaded logos, logs
+storage/*/*
+!storage/*/.gitkeep
+
+# Dependencies (installed on the server by composer)
+vendor/
+
+# Security scan reports
+CLAUDE-SECURITY-*/
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
