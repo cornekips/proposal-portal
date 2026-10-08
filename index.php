@@ -47,8 +47,6 @@ $companyName = getSetting('company_name', COMPANY_NAME);
     <p>Select the services you need and we'll build you a detailed, itemised proposal — complete with time estimates and transparent pricing.</p>
     <div class="hero-badges">
       <span class="badge">⏱ Transparent Time Estimates</span>
-      <span class="badge">💰 Hourly Rate Pricing</span>
-      <span class="badge">📄 PDF Proposal</span>
       <span class="badge">🔒 No Obligation</span>
     </div>
   </div>
