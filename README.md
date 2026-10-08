@@ -54,6 +54,8 @@ See [DEPLOY.md](DEPLOY.md) for the full Plesk deployment steps, including the ng
 
 The `main` branch is deployed automatically by Plesk Git to `portal.chervis.com`. Push to `main` to deploy. Take a backup before large changes.
 
+<!-- Deployment webhook test: 2026-10-08 -->
+
 ## Contact
 
 Chervis Group — info@chervisgroup.com
