@@ -16,6 +16,13 @@ if (isPost()) {
     requireAdminCsrf();
     $action = $_POST['action'] ?? '';
 
+    // Settings writes (incl. SMTP host/credentials) are restricted to admins.
+    if (in_array($action, ['save_general', 'save_policies', 'save_smtp'], true) && !Auth::isAdmin()) {
+        http_response_code(403);
+        $flash  = ['type' => 'error', 'message' => 'Only administrators can change settings.'];
+        $action = '';
+    }
+
     if ($action === 'save_general') {
         setSetting('hourly_rate',          Security::sanitizeFloat($_POST['hourly_rate'] ?? 150));
         setSetting('company_name',         Security::sanitizeString($_POST['company_name'] ?? ''));
@@ -47,8 +54,12 @@ if (isPost()) {
         } elseif ($new !== $confirm) {
             $flash = ['type' => 'error', 'message' => 'Passwords do not match.'];
         } else {
-            DB::query("UPDATE admin_users SET password_hash=? WHERE id=?",
-                [Security::hashPassword($new), $user['id']]);
+            // Rotate session_token with the password so every other session for this user is invalidated
+            $newToken = Security::generateToken();
+            DB::query("UPDATE admin_users SET password_hash=?, session_token=? WHERE id=?",
+                [Security::hashPassword($new), $newToken, $user['id']]);
+            session_regenerate_id(true);
+            $_SESSION['admin_token'] = $newToken;
             Security::auditLog('PASSWORD_CHANGED', 'admin_users', $user['id']);
             $flash = ['type' => 'success', 'message' => '✓ Password changed successfully.'];
         }

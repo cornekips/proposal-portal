@@ -1,0 +1,9 @@
+# Composer dependencies are never requested directly.
+# (Tracked via a .gitignore exception; `composer install` does not remove it.)
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order Allow,Deny
+    Deny from all
+</IfModule>

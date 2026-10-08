@@ -12,6 +12,11 @@ Auth::startSecureSession();
 Auth::requireLogin();
 header('Content-Type: application/json');
 
+// Changing the company logo setting is restricted to admins
+if (!Auth::isAdmin()) {
+    Security::jsonResponse(false, 'Forbidden.', null, 403);
+}
+
 // CSRF
 $token = $_POST['csrf_token'] ?? '';
 if (!Security::verifyCsrfToken($token)) {

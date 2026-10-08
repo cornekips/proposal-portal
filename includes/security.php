@@ -3,6 +3,12 @@
 // security.php — CSRF, input sanitization, rate limiting
 // ============================================================
 
+// Refuse direct web requests to this file (it is only ever require'd).
+if (PHP_SAPI !== 'cli' && realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    http_response_code(403);
+    exit;
+}
+
 class Security {
 
     // ── CSRF ────────────────────────────────────────────────

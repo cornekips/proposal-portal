@@ -7,7 +7,8 @@ storage/*/*
 !storage/*/.gitkeep
 
 # Dependencies (installed on the server by composer)
-vendor/
+vendor/*
+!vendor/.htaccess
 
 # Security scan reports
 CLAUDE-SECURITY-*/

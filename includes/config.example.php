@@ -4,6 +4,13 @@
 // Copy this file and set real values; never commit credentials
 // ============================================================
 
+// Refuse direct web requests to this file (it is only ever require'd).
+// Keep this guard when you copy this file to config.php.
+if (PHP_SAPI !== 'cli' && realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    http_response_code(403);
+    exit;
+}
+
 define('APP_NAME', 'Chervis Group Proposal Portal');
 define('APP_URL',  'https://proposals.chervisgroup.com'); // update for your domain
 define('APP_VERSION', '1.0.0');

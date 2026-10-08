@@ -3,7 +3,17 @@
 // auth.php — Session management & access control
 // ============================================================
 
+// Refuse direct web requests to this file (it is only ever require'd).
+if (PHP_SAPI !== 'cli' && realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    http_response_code(403);
+    exit;
+}
+
 class Auth {
+
+    // Well-formed bcrypt hash at cost 12 (same cost as Security::hashPassword)
+    // that matches no real password; used only to equalise login timing.
+    private const DUMMY_PASSWORD_HASH = '$2y$12$Xk9fQe2LmT7vBn4RzC1sUeHd0yZ3PwJ8aNq5GtVx1oIu6Ke7Mb9Sc';
 
     public static function startSecureSession(): void {
         if (session_status() === PHP_SESSION_NONE) {
@@ -62,7 +72,15 @@ class Auth {
             [$username, $username]
         );
 
-        if (!$user || !$user['active'] || !Security::verifyPassword($password, $user['password_hash'])) {
+        // Always run a bcrypt verify (against a dummy hash when the account is
+        // missing) and only then check the active flag, so response time does not
+        // reveal whether a username/email exists or is active.
+        $passwordOk = Security::verifyPassword(
+            $password,
+            $user ? $user['password_hash'] : self::DUMMY_PASSWORD_HASH
+        );
+
+        if (!$user || !$passwordOk || !$user['active']) {
             Security::auditLog('LOGIN_FAILED', 'admin_users', 0, "Username: $username");
             return ['success' => false, 'message' => 'Invalid credentials.'];
         }
@@ -71,10 +89,16 @@ class Auth {
         session_regenerate_id(true);
 
         $token = Security::generateToken();
-        DB::query(
-            "UPDATE admin_users SET session_token = ?, last_login = NOW() WHERE id = ?",
-            [$token, $user['id']]
+        // Only issue the session if the password hash we verified is still current;
+        // a concurrent password change must not be overwritten by a login using the old password.
+        $stmt = DB::query(
+            "UPDATE admin_users SET session_token = ?, last_login = NOW() WHERE id = ? AND password_hash = ?",
+            [$token, $user['id'], $user['password_hash']]
         );
+        if ($stmt->rowCount() !== 1) {
+            Security::auditLog('LOGIN_FAILED', 'admin_users', 0, "Username: $username");
+            return ['success' => false, 'message' => 'Invalid credentials.'];
+        }
 
         $_SESSION['admin_id']    = $user['id'];
         $_SESSION['admin_name']  = $user['full_name'];

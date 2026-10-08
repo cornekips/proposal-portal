@@ -82,10 +82,19 @@ For Plesk servers, you can typically use `localhost` SMTP or configure an extern
 ---
 
 ## Nginx Configuration (if not using Apache)
+`.htaccess` is only read when **Apache** serves the request. If nginx serves static
+files or runs PHP-FPM directly, `.htaccess` (including `includes/.htaccess` and
+`vendor/.htaccess`) is ignored and the paths below are downloadable/executable
+by URL. Each `includes/*.php` file also refuses direct requests as a second layer,
+but the nginx deny below is the real fix.
+
 If your Plesk server uses Nginx, add this to your site config:
 ```nginx
-location ~ /\. { deny all; }
-location ~ /(includes|storage|vendor)/ { deny all; }
+location ~ /\.git(/|$) { deny all; }
+location ~* \.(sql|md|log)$ { deny all; }
+location ^~ /includes/ { deny all; }
+location ^~ /storage/ { deny all; }
+location ^~ /vendor/ { deny all; }
 location / {
     try_files $uri $uri/ /index.php?$query_string;
 }
@@ -95,6 +104,16 @@ location ~ \.php$ {
     include fastcgi_params;
 }
 ```
+
+### Plesk
+In Plesk go to **Websites & Domains → (domain) → Apache & nginx Settings** and paste the
+five `location` deny lines above into **Additional nginx directives**. Then test:
+`/DEPLOY.md`, `/install_schema.sql`, `/includes/auth.php` and `/vendor/autoload.php`
+must all return 403/404, not 200 or a blank page.
+
+If that page offers **Proxy mode** and **Serve static files directly by nginx**, either
+leave the directives above in place (they apply either way) or turn proxy mode on so
+Apache handles requests and `.htaccess` is honoured.
 
 ---
 

@@ -51,44 +51,26 @@ function createProposal(array $b): never {
 
     DB::begin();
     try {
-        // Upsert customer
-        $existing = DB::fetchOne("SELECT id FROM customers WHERE email=? LIMIT 1", [$email]);
-        if ($existing) {
-            $custId = $existing['id'];
-            DB::query("UPDATE customers SET name=?,business_name=?,abn=?,phone=?,address=?,city=?,state=?,postcode=?,website=?,notes=? WHERE id=?",
-                [
-                    $name,
-                    $business,
-                    Security::sanitizeAbn($b['customer']['abn'] ?? ''),
-                    Security::sanitizeString($b['customer']['phone'] ?? ''),
-                    Security::sanitizeString($b['customer']['address'] ?? ''),
-                    Security::sanitizeString($b['customer']['city'] ?? ''),
-                    Security::sanitizeString($b['customer']['state'] ?? ''),
-                    Security::sanitizeString($b['customer']['postcode'] ?? ''),
-                    Security::sanitizeString($b['customer']['website'] ?? ''),
-                    Security::sanitizeString($b['customer']['notes'] ?? ''),
-                    $custId,
-                ]
-            );
-        } else {
-            DB::query(
-                "INSERT INTO customers (name,business_name,abn,email,phone,address,city,state,postcode,website,notes) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-                [
-                    $name,
-                    $business,
-                    Security::sanitizeAbn($b['customer']['abn'] ?? ''),
-                    $email,
-                    Security::sanitizeString($b['customer']['phone'] ?? ''),
-                    Security::sanitizeString($b['customer']['address'] ?? ''),
-                    Security::sanitizeString($b['customer']['city'] ?? ''),
-                    Security::sanitizeString($b['customer']['state'] ?? ''),
-                    Security::sanitizeString($b['customer']['postcode'] ?? ''),
-                    Security::sanitizeString($b['customer']['website'] ?? ''),
-                    Security::sanitizeString($b['customer']['notes'] ?? ''),
-                ]
-            );
-            $custId = (int)DB::lastId();
-        }
+        // Always insert a new customer row. This endpoint is unauthenticated and
+        // the email address is unverified, so it must never modify an existing
+        // customer's record (staff can merge duplicates). customers.email is not UNIQUE.
+        DB::query(
+            "INSERT INTO customers (name,business_name,abn,email,phone,address,city,state,postcode,website,notes) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+            [
+                $name,
+                $business,
+                Security::sanitizeAbn($b['customer']['abn'] ?? ''),
+                $email,
+                Security::sanitizeString($b['customer']['phone'] ?? ''),
+                Security::sanitizeString($b['customer']['address'] ?? ''),
+                Security::sanitizeString($b['customer']['city'] ?? ''),
+                Security::sanitizeString($b['customer']['state'] ?? ''),
+                Security::sanitizeString($b['customer']['postcode'] ?? ''),
+                Security::sanitizeString($b['customer']['website'] ?? ''),
+                Security::sanitizeString($b['customer']['notes'] ?? ''),
+            ]
+        );
+        $custId = (int)DB::lastId();
 
         // ── Recalculate all prices server-side; never trust client values ──
         $hourlyRate = (float)getSetting('hourly_rate', '150');
